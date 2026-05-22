@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海報風格參考</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1em;
+        }
+
+        .poster-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .poster-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .poster-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .poster-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            font-weight: bold;
+            font-size: 1.1em;
+            text-align: center;
+        }
+
+        .poster-image-container {
+            width: 100%;
+            aspect-ratio: 3/4;
+            background: #f0f0f0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .poster-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .poster-image:hover {
+            transform: scale(1.08);
+        }
+
+        .image-error {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            color: #999;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9em;
+        }
+
+        .poster-description {
+            padding: 15px;
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.5;
+            flex-grow: 1;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            padding: 20px;
+            overflow: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        @media (max-width: 768px) {
+            .poster-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 15px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .modal-close {
+                right: 20px;
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 海報風格參考</h1>
+        <p class="subtitle">無界塾九年級專案展覽 - 完整參考集合</p>
+
+        <div class="poster-grid" id="posterGrid"></div>
+    </div>
+
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <span class="modal-close">&times;</span>
+        <img class="modal-content" id="modalImage" onclick="event.stopPropagation()">
+    </div>
+
+    <script>
+        const postersData = [
+            { image: "images/211174978224630.jpg", description: "字風格很吸睛" },
+            { image: "images/4081455907615149.jpg", description: "玩字" },
+            { image: "images/1070097561481188371.jpg", description: "" },
+            { image: "images/45880489947085949.jpg", description: "人物和影子呈現對比" },
+            { image: "images/3096293488118555.jpg", description: "凸顯主體" },
+            { image: "images/2533343536118100.jpg", description: "人物配上半透明的風景" },
+            { image: "images/thMzetkix.jpg", description: "" },
+            { image: "images/1dAl903ao.png", description: "" },
+            { image: "images/84CjuqEdj.jpg", description: "" },
+            { image: "images/1086352741386110270.jpg", description: "看起來很新穎" },
+            { image: "images/701857923213051909.jpg", description: "跟食物有關" },
+            { image: "images/963418545314688785.jpg", description: "" },
+            { image: "images/628111479352631569.jpg", description: "用復古濾鏡來講未來，可能會有一種莫名的協調感，而且留白蠻夠的" },
+            { image: "images/629659591633135463.jpg", description: "時間的立體性＋留白" },
+            { image: "images/347551296238684910.jpg", description: "有一種向外、窺視未來世界的感覺" },
+            { image: "images/2kRNpgwM7.jpg", description: "" },
+            { image: "images/2KbT4BW4e.jpg", description: "" },
+            { image: "images/70437487312523.jpg", description: "突破框架的方式思考，用不同的視角切入" },
+            { image: "images/404620347746036416.jpg", description: "用大局的思維看世界" },
+            { image: "images/103793966407459219.jpg", description: "有機器人可以幫忙找東西 OMG :)" },
+            { image: "images/684828687117535137.jpg", description: "邊種邊賣也太頂級 OMG :)" },
+            { image: "images/41447259075187683.jpg", description: "去實體店線上購物 OMG :)" },
+            { image: "images/406661041378101999.jpg", description: "" },
+            { image: "images/5770305768956594.jpg", description: "" },
+            { image: "images/360921357659576534.jpg", description: "" },
+            { image: "images/4btC5SyBO.jpg", description: "AI當道，把『實驗』教育實體化" },
+            { image: "images/4V7P8j8GZ.jpg", description: "同理心是無界追求的目標，包容各個文化" },
+            { image: "images/2nyF9yluq.jpg", description: "自然文化是無界想追求的目標，可以從外出活動看出" },
+            { image: "images/243264817342735257.jpg", description: "代表都是我們親手做出來的" },
+            { image: "images/842384305282881807.jpg", description: "放我們班的臉感覺很有趣" },
+            { image: "images/23292123062861242.jpg", description: "有未來科技感" },
+            { image: "images/6KoDqCGmJ.jpg", description: "有種未來食物感" },
+            { image: "images/2absvgpLq.jpg", description: "未來食物的像素感" },
+            { image: "images/721g5bFxy.jpg", description: "未來食物的透明感" },
+            { image: "images/6051780741566359.jpg", description: "" },
+            { image: "images/576531189775106299.jpg", description: "" },
+            { image: "images/4714774604653743.jpg", description: "" },
+            { image: "images/5ByfQ8For.jpg", description: "可以成很多小主題，感覺看得蠻順眼" },
+            { image: "images/346V2PKDp.jpg", description: "感覺跟食物有關，可以把飯捲裡面的東西改成現代感" },
+            { image: "images/4h4p755kC.jpg", description: "只是單純覺得很酷" },
+            { image: "images/3FF23aM5o.png", description: "" },
+            { image: "images/7qqZotbqP.jpg", description: "" },
+            { image: "images/5dM67kI4R.jpg", description: "" },
+            { image: "images/800796377510986264.jpg", description: "可以與吳宗憲的風格來做海報（見鬼拉）" },
+            { image: "images/832884524852931492.jpg", description: "用諧音梗" },
+            { image: "images/592012313543887301.jpg", description: "一個很謎樣的風格" }
+        ];
+
+        function renderPosters() {
+            const grid = document.getElementById('posterGrid');
+            grid.innerHTML = '';
+
+            postersData.forEach((poster, index) => {
+                const card = document.createElement('div');
+                card.className = 'poster-card';
+
+                card.innerHTML = `
+                    <div class="poster-number">圖片 ${index + 1}</div>
+                    <div class="poster-image-container" onclick="openImage('${poster.image}', event)">
+                        <img
+                            src="${poster.image}"
+                            alt="海報參考 ${index + 1}"
+                            class="poster-image"
+                            onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\\'image-error\\'>無法加載圖片</div>'">
+                    </div>
+                    ${poster.description ? `<div class="poster-description">${poster.description}</div>` : '<div class="poster-description">&nbsp;</div>'}
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function openImage(imageSrc, event) {
+            event.stopPropagation();
+            const modal = document.getElementById('imageModal');
+            const img = document.getElementById('modalImage');
+            img.src = imageSrc;
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('imageModal').classList.remove('active');
+        }
+
+        // 點擊背景關閉
+        document.getElementById('imageModal').addEventListener('click', closeModal);
+
+        // 按 Esc 關閉
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // 初始化
+        renderPosters();
+    </script>
+</body>
+</html>
